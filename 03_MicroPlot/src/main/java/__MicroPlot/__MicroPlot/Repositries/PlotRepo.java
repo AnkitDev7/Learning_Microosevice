@@ -6,4 +6,5 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public interface PlotRepo extends JpaRepository<Plot, String> {
 
+    void deleteByEmployeeId(String id);
 }

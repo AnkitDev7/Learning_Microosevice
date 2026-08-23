@@ -44,4 +44,10 @@ public class PlotMainController {
 
  */
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponce<Object>> deletePlot(@PathVariable String id) {
+        ApiResponce<Object> singleEmployeeResponse = plotService.deltePlot(id);
+        return ResponseEntity.status(HttpStatus.OK).body(singleEmployeeResponse);
+    }
+
 }

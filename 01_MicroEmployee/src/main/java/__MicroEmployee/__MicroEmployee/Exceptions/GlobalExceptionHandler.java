@@ -19,7 +19,7 @@ public class GlobalExceptionHandler {
         ApiResponse<Map<Object,Object>> apiResponse =
                 new ApiResponse<>(
                         "ERROR",
-                        "Something went wrong",
+                        exception.getMessage(),
                         Collections.emptyMap()
                 );
 

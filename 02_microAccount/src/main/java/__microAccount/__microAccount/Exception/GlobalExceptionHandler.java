@@ -22,7 +22,7 @@ public class GlobalExceptionHandler {
         ApiResponce<Map<Object,Object>> apiResponse =
                 new ApiResponce<>(
                         "ERROR",
-                        "Something went wrong",
+                        exception.getMessage(),
                         Collections.emptyMap()
                 );
 
@@ -75,5 +75,22 @@ public class GlobalExceptionHandler {
                 );
 
         return new ResponseEntity<>(apiResponse,HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(EmployeeServiceException.class)
+    public ResponseEntity<ApiResponce<Map<Object, Object>>> handleEmployeeServiceException(
+            EmployeeServiceException exception) {
+
+        ApiResponce<Map<Object, Object>> apiResponse =
+                new ApiResponce<>(
+                        "ERROR",
+                        exception.getMessage(),
+                        Collections.emptyMap()
+                );
+
+        return new ResponseEntity<>(
+                apiResponse,
+                HttpStatus.SERVICE_UNAVAILABLE
+        );
     }
 }

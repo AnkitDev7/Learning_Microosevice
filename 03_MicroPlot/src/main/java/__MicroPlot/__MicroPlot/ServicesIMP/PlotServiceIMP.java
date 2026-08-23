@@ -2,17 +2,16 @@ package __MicroPlot.__MicroPlot.ServicesIMP;
 import __MicroPlot.__MicroPlot.DTO.PlotDTO;
 import __MicroPlot.__MicroPlot.Entity.Plot;
 import __MicroPlot.__MicroPlot.Exception.ResourceNotFoundException;
+import __MicroPlot.__MicroPlot.ExternalClient.EmployeeClient;
 import __MicroPlot.__MicroPlot.PayLoad.ApiResponce;
 import __MicroPlot.__MicroPlot.Repositries.PlotRepo;
 import __MicroPlot.__MicroPlot.Services.PlotService;
+import jakarta.transaction.Transactional;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class PlotServiceIMP implements PlotService {
@@ -23,8 +22,15 @@ public class PlotServiceIMP implements PlotService {
     @Autowired
     private PlotRepo plotRepo;
 
+    @Autowired
+    private EmployeeClient employeeClient;
+
     @Override
     public ApiResponce<Plot> savePlot(PlotDTO plotDTO) {
+
+        // Cheak if Employee id is present or not
+        employeeClient.getSingleEmployees(plotDTO.getEmployeeId());
+
         Plot plot = modelMapper.map(plotDTO, Plot.class);
         plot.setId(UUID.randomUUID().toString());
         plot.setDateTime(LocalDateTime.now().toString());
@@ -34,7 +40,7 @@ public class PlotServiceIMP implements PlotService {
         ApiResponce<Plot> plotApiResponce =
                 new ApiResponce<>(
                         "SUCESS",
-                        "Plot DATA CREATED",
+                        "PLOTS DATA CREATED",
                         savedPlot
                 );
 
@@ -57,7 +63,7 @@ public class PlotServiceIMP implements PlotService {
         ApiResponce<List<Plot>> listAllPlotResponce =
                 new ApiResponce<>(
                         "SUCESS",
-                        "ACCOUNT DATA FOUND",
+                        "PLOT DATA FOUND",
                         allPlot
                 );
 
@@ -85,5 +91,18 @@ public class PlotServiceIMP implements PlotService {
         map.put("data",SinglePlot);
 
         return map;
+    }
+
+    @Override
+    @Transactional
+    public ApiResponce<Object> deltePlot(String id) {
+        plotRepo.deleteByEmployeeId(id);
+
+        ApiResponce<Object> singleApiResponce = new ApiResponce<>(
+                "SUCESS",
+                "PLOT DATA DELETED",
+                Collections.emptyMap()
+        );
+        return singleApiResponce;
     }
 }

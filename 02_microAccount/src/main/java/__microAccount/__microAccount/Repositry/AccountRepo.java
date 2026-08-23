@@ -9,4 +9,6 @@ import java.util.Optional;
 public interface AccountRepo extends JpaRepository<Account, String > {
 
     Optional<Account>findByAccountNo(String accNo);
+
+    void deleteByEmployeeId(String id);
 }

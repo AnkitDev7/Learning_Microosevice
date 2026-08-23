@@ -1,24 +1,22 @@
 package __microAccount.__microAccount.ServiceIMP;
 import __microAccount.__microAccount.DTO.AccountDTO;
-import __microAccount.__microAccount.DTO.External.EmployeeResponcse;
 import __microAccount.__microAccount.Entity.Account;
 import __microAccount.__microAccount.Exception.DuplicateResourceException;
+import __microAccount.__microAccount.Exception.EmployeeServiceException;
 import __microAccount.__microAccount.Exception.ResourceNotFoundException;
+import __microAccount.__microAccount.ExternalClient.EmployeeClient;
 import __microAccount.__microAccount.Payload.ApiResponce;
 import __microAccount.__microAccount.Repositry.AccountRepo;
 import __microAccount.__microAccount.Services.AccountService;
+import feign.FeignException;
+import jakarta.transaction.Transactional;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.DefaultResponseErrorHandler;
 import org.springframework.web.client.RestTemplate;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class AccountSeviceIMP implements AccountService {
@@ -32,17 +30,20 @@ public class AccountSeviceIMP implements AccountService {
     @Autowired
     private RestTemplate restTemplate;
 
+    @Autowired
+    private EmployeeClient employeeClient;
+
     @Override
     public ApiResponce<Account> saveAccount(AccountDTO accountDTO){
 
-        // Cheak if accNo is already exists
+//     Check if accNo is already exists
        if (accountRepo.findByAccountNo(accountDTO.getAccountNo()).isPresent()){
            throw new DuplicateResourceException("ACCOUNT NUMBER ALREADY EXISTS:"+ accountDTO
                    .getAccountNo()
            );
        }
 
-       // Stop Default exception handling behaviout
+/*       // Stop Default exception handling behaviour
         restTemplate.setErrorHandler(new DefaultResponseErrorHandler(){
             @Override
             protected boolean hasError(HttpStatusCode statusCode) {
@@ -50,7 +51,7 @@ public class AccountSeviceIMP implements AccountService {
             }
         });
 
-       // Cheak employee id is not present
+       // Check employee id is not present
         ResponseEntity<ApiResponce<EmployeeResponcse>> response = restTemplate.exchange(
                 "http://localhost:8081/api/employees/" + accountDTO.getEmployeeId(),
                 HttpMethod.GET,
@@ -71,6 +72,33 @@ public class AccountSeviceIMP implements AccountService {
             );
         }
 
+ */
+            // Check if Employee ID is present or not
+        try {
+            employeeClient.getSingleEmployees(
+                        accountDTO.getEmployeeId()
+            );
+
+        } catch (FeignException e) {
+
+            HttpStatus status = HttpStatus.resolve(e.status());
+
+            if (status == HttpStatus.NOT_FOUND) {
+
+                throw new ResourceNotFoundException(
+                            "EMPLOYEE NOT FOUND WITH ID: " +
+                                    accountDTO.getEmployeeId()
+                );
+
+                }else {
+
+                    throw new EmployeeServiceException(
+                            "ERROR WHILE COMMUNICATING WITH EMPLOYEE SERVICE",
+                            e
+                    );
+                }
+            }
+
         Account account = modelMapper.map(accountDTO, Account.class);
         account.setId(UUID.randomUUID().toString());
         account.setDateTime(LocalDateTime.now().toString());
@@ -80,7 +108,7 @@ public class AccountSeviceIMP implements AccountService {
         ApiResponce<Account> accountApiResponce =
                 new ApiResponce<>(
                         "SUCESS",
-                        "EMPLOYEE DATA CREATED",
+                        "ACCOUNT DATA CREATED",
                         savedAccount
                 );
 
@@ -128,5 +156,18 @@ public class AccountSeviceIMP implements AccountService {
                 );
 
         return accountApiResponce;
+    }
+
+    @Override
+    @Transactional
+    public ApiResponce<Object> deleteSingleAccount(String id) {
+        accountRepo.deleteByEmployeeId(id);
+
+        ApiResponce<Object> stringApiResponce = new ApiResponce<>(
+                "SUCESS",
+                "ACCOUNT DATA DELETED",
+                Collections.emptyMap()
+        );
+        return stringApiResponce;
     }
 }

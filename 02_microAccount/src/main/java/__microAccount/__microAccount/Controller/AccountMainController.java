@@ -35,4 +35,10 @@ public class AccountMainController {
         ApiResponce<Account> singleEmployeeResponse = accountService.getSingleAccont(id);
         return ResponseEntity.status(HttpStatus.OK).body(singleEmployeeResponse);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponce<Object>> deleteAccount(@PathVariable String id) {
+        ApiResponce<Object> accountDeleteResponse = accountService.deleteSingleAccount(id);
+        return ResponseEntity.status(HttpStatus.OK).body(accountDeleteResponse);
+    }
 }

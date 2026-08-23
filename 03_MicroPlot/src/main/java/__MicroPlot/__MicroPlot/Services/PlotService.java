@@ -15,4 +15,6 @@ public interface PlotService {
 //    ApiResponce<List<Plot>> getPlotsByName(String name);
 
     Map<String, Object> getSinglePlot(String id);
+
+    ApiResponce<Object> deltePlot(String id);
 }
